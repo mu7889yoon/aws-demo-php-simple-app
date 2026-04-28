@@ -1,6 +1,8 @@
 <?php
 
-class loadGenTest extends PHPUnit_Framework_TestCase
+use PHPUnit\Framework\TestCase;
+
+class loadGenTest extends TestCase
 	{
 	public function testLoadGenHash12()
 		{
@@ -10,8 +12,8 @@ class loadGenTest extends PHPUnit_Framework_TestCase
 		$GLOBALS['LOAD_OVERRIDE'] = 1;
     		ob_start();
    		include('www/loadGen.php');
-		$output = ob_get_flush();
-		$this->assertContains("Hash Valid", $output);
+		$output = ob_get_clean();
+		$this->assertStringContainsString("Hash Valid", $output);
 		}
 	public function testLoadGenHash14()
                 {
@@ -21,8 +23,8 @@ class loadGenTest extends PHPUnit_Framework_TestCase
 		$GLOBALS['LOAD_OVERRIDE'] = 1;
                 ob_start();
                 include('www/loadGen.php');
-                $output = ob_get_flush();
-                $this->assertContains("Hash Valid", $output);
+                $output = ob_get_clean();
+                $this->assertStringContainsString("Hash Valid", $output);
                 }
         public function testLoadGenHash16()
                 {
@@ -32,8 +34,8 @@ class loadGenTest extends PHPUnit_Framework_TestCase
 		$GLOBALS['LOAD_OVERRIDE'] = 1;
                 ob_start();
                 include('www/loadGen.php');
-                $output = ob_get_flush();
-                $this->assertContains("Hash Valid", $output);
+                $output = ob_get_clean();
+                $this->assertStringContainsString("Hash Valid", $output);
                 }
         public function testLoadGenHash17()
                 {
@@ -43,8 +45,8 @@ class loadGenTest extends PHPUnit_Framework_TestCase
 		$GLOBALS['LOAD_OVERRIDE'] = 1;
                 ob_start();
                 include('www/loadGen.php');
-                $output = ob_get_flush();
-                $this->assertContains("Hash Valid", $output);
+                $output = ob_get_clean();
+                $this->assertStringContainsString("Hash Valid", $output);
                 }
         public function testLoadGenHashCreate()
                 {
@@ -52,15 +54,13 @@ class loadGenTest extends PHPUnit_Framework_TestCase
 		$GLOBALS['LOAD_OVERRIDE'] = 1;
                 ob_start();
 		include('www/loadCreate.php');
-		$output = ob_get_flush();
+		$output = ob_get_clean();
 		$outputA = explode("~",$output);
 		$_GET['string'] = trim($outputA[1]);
 		$_GET['hash'] = trim($outputA[0]);
 		ob_start();
                 include('www/loadGen.php');
-                $outputN = ob_get_flush();
-                $this->assertContains("Hash Valid", $outputN);
+                $outputN = ob_get_clean();
+                $this->assertStringContainsString("Hash Valid", $outputN);
                 }
 	}
-
-?>
