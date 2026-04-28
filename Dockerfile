@@ -1,16 +1,15 @@
-FROM centos:6
+FROM php:8.5-apache
 
-MAINTAINER "fontesj" <fontesj@amazon.com>
+LABEL maintainer="fontesj"
 
-RUN sed -i 's|^mirrorlist=|#mirrorlist=|g; s|^#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g' /etc/yum.repos.d/CentOS-Base.repo \
- && yum -y install httpd php php-cli mod_security jq
-RUN /sbin/chkconfig httpd on
+RUN apt-get update && apt-get install -y jq && rm -rf /var/lib/apt/lists/*
 
-ADD index.php /var/www/html/index.php
-ADD test.php /var/www/html/test.php
-ADD www /var/www/html/www
+COPY index.php /var/www/html/index.php
+COPY test.php /var/www/html/test.php
+COPY www /var/www/html/www
+COPY config.php /var/www/html/config.php
 
 EXPOSE 80
 
 # Start the service
-CMD ["/usr/sbin/httpd", "-D", "FOREGROUND"]
+CMD ["apache2-foreground"]
