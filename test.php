@@ -28,5 +28,3 @@ else
 	{
 	print "Buffer Size: ".strlen($buff)."\n<br>";
 	}
-
-?>

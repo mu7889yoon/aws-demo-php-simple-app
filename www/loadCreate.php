@@ -50,7 +50,7 @@ $strLen = 14;
 $cost = $_GET['cost'];
 $count = 1;
 
-$options = array('cost' => $cost);
+$options = ['cost' => $cost];
 
 for($i = 0; $i < $count; $i++)
 	{
@@ -61,4 +61,3 @@ for($i = 0; $i < $count; $i++)
 		print base64_encode($hash)."~".$string."~".$cost."\n";
 		}
 	}
-?>
