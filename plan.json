@@ -1,0 +1,84 @@
+{
+  "plan": [
+    {
+      "title": "Step 1: Modernize PHP Syntax Across All Application Source Files",
+      "goal": "Update all PHP source files to use modern PHP 8.5 syntax conventions: replace array() with short array syntax [], remove closing ?> tags from PHP-only files, and apply null coalescing operator where applicable.",
+      "description": "This step modernizes the PHP syntax across all application source files to be compatible with PHP 8.5 best practices. Specific changes:\n\n1. Replace all `array()` calls with short array syntax `[]` in the following files:\n   - www/lib.php: `$info = array()` → `$info = []`, `$net_info = array()` → `$net_info = []`, `$disk_info = array()` → `$disk_info = []`, `$mem_info = array()` → `$mem_info = []`\n   - www/loadAuto.php: `$options = array('cost' => $cost)` → `$options = ['cost' => $cost]`\n   - www/loadCreate.php: `$options = array('cost' => $cost)` → `$options = ['cost' => $cost]`\n   - www/loadGen.php: `$options = array('cost' => $cost)` → `$options = ['cost' => $cost]`\n   - www/loadTest/index.php: `$options = array('cost' => $cost)` → `$options = ['cost' => $cost]`\n\n2. Remove closing `?>` tags at the end of PHP-only files to prevent accidental whitespace output:\n   - config.php\n   - index.php\n   - test.php\n   - www/loadAuto.php\n   - www/loadCreate.php\n   - www/loadFunctions.php\n   - www/loadGen.php\n   - www/loadTest/index.php\n\n3. Add type declarations to function parameters and return types where clearly inferrable:\n   - www/lib.php: `get_perc(): array`, `get_network(): array`, `get_cpu(): array`, `get_disk(): array`, `get_mem(): array`\n   - www/loadFunctions.php: `generateRandomString(int $length): string`\n\n4. Replace `isset($_GET['cost']) ? $_GET['cost'] : <default>` patterns with null coalescing `$_GET['cost'] ?? <default>` in www/loadTest/index.php.\n\nNote: The www/index.php file contains mixed HTML/PHP and should keep its closing tags. The phpunit test files will be handled in a separate step.",
+      "target_components": [
+        "config.php",
+        "index.php",
+        "test.php",
+        "www/lib.php",
+        "www/loadFunctions.php",
+        "www/loadAuto.php",
+        "www/loadCreate.php",
+        "www/loadGen.php",
+        "www/loadTest/index.php"
+      ],
+      "verification": "docker build -t php-demo-app /Users/ny/workspace/private/aws-demo-php-simple-app > build.log 2>&1"
+    },
+    {
+      "title": "Step 2: Update Dockerfile from CentOS 6 to PHP 8.5 Official Image",
+      "goal": "Replace the CentOS 6 base image with the official php:8.5-apache image, remove yum-based package installation, and update the container configuration for the Debian-based PHP image.",
+      "description": "This step completely rewrites the Dockerfile to use the official PHP 8.5 Apache image instead of CentOS 6. Specific changes:\n\n1. Replace `FROM centos:6` with `FROM php:8.5-apache`.\n2. Remove the `MAINTAINER` directive (deprecated in Docker) or replace with `LABEL maintainer=...`.\n3. Remove the `RUN sed ... && yum -y install httpd php php-cli mod_security jq` line entirely. The official PHP image already includes PHP and Apache.\n4. Remove `RUN /sbin/chkconfig httpd on` as it's not needed with the official image.\n5. If jq is still needed, install it using `apt-get`: `RUN apt-get update && apt-get install -y jq && rm -rf /var/lib/apt/lists/*`.\n6. Update the `ADD` directives to copy files to the correct Apache document root for the official image (`/var/www/html/`):\n   - `COPY index.php /var/www/html/index.php`\n   - `COPY test.php /var/www/html/test.php`\n   - `COPY www /var/www/html/www`\n   - `COPY config.php /var/www/html/config.php` (needed since www/index.php includes lib.php which needs config)\n7. Keep `EXPOSE 80`.\n8. Update `CMD` to use `apache2-foreground` which is the default entrypoint for the official PHP Apache image: `CMD [\"apache2-foreground\"]`.\n9. The official PHP image handles Apache configuration automatically, so no additional Apache configuration is needed.",
+      "target_components": [
+        "Dockerfile"
+      ],
+      "verification": "docker build -t php-demo-app /Users/ny/workspace/private/aws-demo-php-simple-app > build.log 2>&1"
+    },
+    {
+      "title": "Step 3: Upgrade PHPUnit from 4.x to 11.x and Update Test Files",
+      "goal": "Update composer.json to require PHPUnit 11.x with PHP >=8.5, update phpunit.xml to modern schema, and modernize test classes to use namespaced PHPUnit\\Framework\\TestCase with updated assertion methods.",
+      "description": "This step upgrades the testing infrastructure from PHPUnit 4.x to PHPUnit 11.x. Specific changes:\n\n1. Update composer.json:\n   - Add `\"require\": {\"php\": \">=8.5\"}` section\n   - Change `\"phpunit/phpunit\": \"4.*\"` to `\"phpunit/phpunit\": \"^11.0\"` in require-dev\n   - Remove `\"solano/solano-phpunit\": \"*\"` as it is not compatible with PHPUnit 11 and is an abandoned package\n\n2. Update phpunit.xml:\n   - Remove the `xsi:noNamespaceSchemaLocation` attribute pointing to the old 3.7 schema\n   - Remove the deprecated `verbose=\"true\"` attribute\n   - Update to modern PHPUnit 11.x configuration format\n   - Keep the testsuite configuration pointing to the `phpunit` directory\n\n3. Update phpunit/indexTest.php:\n   - Add `use PHPUnit\\Framework\\TestCase;` import\n   - Replace `extends PHPUnit_Framework_TestCase` with `extends TestCase`\n   - Replace `assertContains()` on string with `assertStringContainsString()`\n   - Remove closing `?>` tag\n\n4. Update phpunit/loadGenTest.php:\n   - Add `use PHPUnit\\Framework\\TestCase;` import\n   - Replace `extends PHPUnit_Framework_TestCase` with `extends TestCase`\n   - Replace all `assertContains()` calls on strings with `assertStringContainsString()`\n   - Replace `ob_get_flush()` with `ob_get_clean()` for consistency and to prevent output during tests\n   - Remove closing `?>` tag",
+      "target_components": [
+        "composer.json",
+        "phpunit.xml",
+        "phpunit/indexTest.php",
+        "phpunit/loadGenTest.php"
+      ],
+      "verification": "docker build -t php-demo-app /Users/ny/workspace/private/aws-demo-php-simple-app > build.log 2>&1"
+    }
+  ]
+}
+{
+  "plan": [
+    {
+      "title": "Step 1: Modernize PHP Syntax Across All Application Source Files",
+      "goal": "Update all PHP source files to use modern PHP 8.5 syntax conventions: replace array() with short array syntax [], remove closing ?> tags from PHP-only files, and apply null coalescing operator where applicable.",
+      "description": "This step modernizes the PHP syntax across all application source files to be compatible with PHP 8.5 best practices. Specific changes:\n\n1. Replace all `array()` calls with short array syntax `[]` in the following files:\n   - www/lib.php: `$info = array()` → `$info = []`, `$net_info = array()` → `$net_info = []`, `$disk_info = array()` → `$disk_info = []`, `$mem_info = array()` → `$mem_info = []`\n   - www/loadAuto.php: `$options = array('cost' => $cost)` → `$options = ['cost' => $cost]`\n   - www/loadCreate.php: `$options = array('cost' => $cost)` → `$options = ['cost' => $cost]`\n   - www/loadGen.php: `$options = array('cost' => $cost)` → `$options = ['cost' => $cost]`\n   - www/loadTest/index.php: `$options = array('cost' => $cost)` → `$options = ['cost' => $cost]`\n\n2. Remove closing `?>` tags at the end of PHP-only files to prevent accidental whitespace output:\n   - config.php\n   - index.php\n   - test.php\n   - www/loadAuto.php\n   - www/loadCreate.php\n   - www/loadFunctions.php\n   - www/loadGen.php\n   - www/loadTest/index.php\n\n3. Add type declarations to function parameters and return types where clearly inferrable:\n   - www/lib.php: `get_perc(): array`, `get_network(): array`, `get_cpu(): array`, `get_disk(): array`, `get_mem(): array`\n   - www/loadFunctions.php: `generateRandomString(int $length): string`\n\n4. Replace `isset($_GET['cost']) ? $_GET['cost'] : <default>` patterns with null coalescing `$_GET['cost'] ?? <default>` in www/loadTest/index.php.\n\nNote: The www/index.php file contains mixed HTML/PHP and should keep its closing tags. The phpunit test files will be handled in a separate step.",
+      "target_components": [
+        "config.php",
+        "index.php",
+        "test.php",
+        "www/lib.php",
+        "www/loadFunctions.php",
+        "www/loadAuto.php",
+        "www/loadCreate.php",
+        "www/loadGen.php",
+        "www/loadTest/index.php"
+      ],
+      "verification": "docker build -t php-demo-app /Users/ny/workspace/private/aws-demo-php-simple-app > build.log 2>&1"
+    },
+    {
+      "title": "Step 2: Update Dockerfile from CentOS 6 to PHP 8.5 Official Image",
+      "goal": "Replace the CentOS 6 base image with the official php:8.5-apache image, remove yum-based package installation, and update the container configuration for the Debian-based PHP image.",
+      "description": "This step completely rewrites the Dockerfile to use the official PHP 8.5 Apache image instead of CentOS 6. Specific changes:\n\n1. Replace `FROM centos:6` with `FROM php:8.5-apache`.\n2. Remove the `MAINTAINER` directive (deprecated in Docker) or replace with `LABEL maintainer=...`.\n3. Remove the `RUN sed ... && yum -y install httpd php php-cli mod_security jq` line entirely. The official PHP image already includes PHP and Apache.\n4. Remove `RUN /sbin/chkconfig httpd on` as it's not needed with the official image.\n5. If jq is still needed, install it using `apt-get`: `RUN apt-get update && apt-get install -y jq && rm -rf /var/lib/apt/lists/*`.\n6. Update the `ADD` directives to copy files to the correct Apache document root for the official image (`/var/www/html/`):\n   - `COPY index.php /var/www/html/index.php`\n   - `COPY test.php /var/www/html/test.php`\n   - `COPY www /var/www/html/www`\n   - `COPY config.php /var/www/html/config.php` (needed since www/index.php includes lib.php which needs config)\n7. Keep `EXPOSE 80`.\n8. Update `CMD` to use `apache2-foreground` which is the default entrypoint for the official PHP Apache image: `CMD [\"apache2-foreground\"]`.\n9. The official PHP image handles Apache configuration automatically, so no additional Apache configuration is needed.",
+      "target_components": [
+        "Dockerfile"
+      ],
+      "verification": "docker build -t php-demo-app /Users/ny/workspace/private/aws-demo-php-simple-app > build.log 2>&1"
+    },
+    {
+      "title": "Step 3: Upgrade PHPUnit from 4.x to 11.x and Update Test Files",
+      "goal": "Update composer.json to require PHPUnit 11.x with PHP >=8.5, update phpunit.xml to modern schema, and modernize test classes to use namespaced PHPUnit\\Framework\\TestCase with updated assertion methods.",
+      "description": "This step upgrades the testing infrastructure from PHPUnit 4.x to PHPUnit 11.x. Specific changes:\n\n1. Update composer.json:\n   - Add `\"require\": {\"php\": \">=8.5\"}` section\n   - Change `\"phpunit/phpunit\": \"4.*\"` to `\"phpunit/phpunit\": \"^11.0\"` in require-dev\n   - Remove `\"solano/solano-phpunit\": \"*\"` as it is not compatible with PHPUnit 11 and is an abandoned package\n\n2. Update phpunit.xml:\n   - Remove the `xsi:noNamespaceSchemaLocation` attribute pointing to the old 3.7 schema\n   - Remove the deprecated `verbose=\"true\"` attribute\n   - Update to modern PHPUnit 11.x configuration format\n   - Keep the testsuite configuration pointing to the `phpunit` directory\n\n3. Update phpunit/indexTest.php:\n   - Add `use PHPUnit\\Framework\\TestCase;` import\n   - Replace `extends PHPUnit_Framework_TestCase` with `extends TestCase`\n   - Replace `assertContains()` on string with `assertStringContainsString()`\n   - Remove closing `?>` tag\n\n4. Update phpunit/loadGenTest.php:\n   - Add `use PHPUnit\\Framework\\TestCase;` import\n   - Replace `extends PHPUnit_Framework_TestCase` with `extends TestCase`\n   - Replace all `assertContains()` calls on strings with `assertStringContainsString()`\n   - Replace `ob_get_flush()` with `ob_get_clean()` for consistency and to prevent output during tests\n   - Remove closing `?>` tag",
+      "target_components": [
+        "composer.json",
+        "phpunit.xml",
+        "phpunit/indexTest.php",
+        "phpunit/loadGenTest.php"
+      ],
+      "verification": "docker build -t php-demo-app /Users/ny/workspace/private/aws-demo-php-simple-app > build.log 2>&1"
+    }
+  ]
+}
