@@ -59,19 +59,12 @@ if($loadGenUse != 1)
 
 include '../loadFunctions.php';
 
-if(!isset($_GET['cost']))
-	{
-	$cost = 10;
-	}
-else
-	{
-	$cost = $_GET['cost'];
-	}
+$cost = $_GET['cost'] ?? 10;
 
 $strLen = 14;
 $count = 1;
 
-$options = array('cost' => $cost);
+$options = ['cost' => $cost];
 
 for($i = 0; $i < $count; $i++)
 	{
@@ -105,5 +98,3 @@ print "<tr><td></td><td>1 Min Avg - </td><td>".$cpuLoad[0]."</td>";
 print "<tr><td></td><td>5 Min Avg - </td><td>".$cpuLoad[1]."</td>";
 print "<tr><td></td><td>15 Min Avg - </td><td>".$cpuLoad[2]."</td>";
 print "</table>";
-
-?>

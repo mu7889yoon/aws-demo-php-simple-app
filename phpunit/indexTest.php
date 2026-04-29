@@ -1,6 +1,8 @@
 <?php
 
-class indexTest extends PHPUnit_Framework_TestCase
+use PHPUnit\Framework\TestCase;
+
+class indexTest extends TestCase
 	{
 	public function testSiteIndex()
 		{
@@ -8,8 +10,6 @@ class indexTest extends PHPUnit_Framework_TestCase
 		include('www/index.php');
 		$output = ob_get_clean();
 		ob_end_clean();
-		$this->assertContains("Overview of major system components", $output);
+		$this->assertStringContainsString("Overview of major system components", $output);
 		}
 	}
-
-?>

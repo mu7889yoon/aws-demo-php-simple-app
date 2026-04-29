@@ -50,7 +50,7 @@ if(($cost < 1) || ($cost > 50))
 	exit(1);
 	}
 
-$options = array('cost' => $cost);
+$options = ['cost' => $cost];
 
 if(password_verify($string,$hash))
 	{
@@ -60,4 +60,3 @@ else
 	{
 	print "Hash Invalid";
 	}
-?>

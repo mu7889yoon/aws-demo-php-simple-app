@@ -19,5 +19,3 @@ $databaseUse = 0;
 // 0 - no access
 // 1 - allow access
 $loadGenUse = 0;
-
-?>

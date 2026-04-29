@@ -9,9 +9,9 @@
 # See the License for the specific language governing permissions and limitations under the License.
 */
 
-function get_perc()
+function get_perc(): array
 	{
-	$info = array();
+	$info = [];
 	$info['net_info'] = get_network();
 	$info['cpu_info'] = get_cpu();
 	$info['disk_info'] = get_disk();
@@ -21,14 +21,14 @@ function get_perc()
 
 	}
 
-function get_network()
+function get_network(): array
 	{
 	$fhr = fopen('/sys/class/net/eth0/statistics/rx_bytes','r') or die("Could not read RX interface information<br>");
 	$fht = fopen('/sys/class/net/eth0/statistics/tx_bytes','r') or die("Could not read DX interface information<br>");
 	$fhe = fopen('/sys/class/net/eth0/statistics/rx_errors','r') or die("Could not read DX interface information<br>");
 	$fhd = fopen('/sys/class/net/eth0/statistics/rx_dropped','r') or die("Could not read DX interface information<br>");
 
-	$net_info = array();
+	$net_info = [];
 
 	$net_info['rx'] = trim(fgets($fhr));
 	$net_info['tx'] = trim(fgets($fht));
@@ -43,16 +43,16 @@ function get_network()
 	return $net_info;
 	}
 
-function get_cpu()
+function get_cpu(): array
 	{
 	$cpu_info = sys_getloadavg();
 
 	return $cpu_info;
 	}
 
-function get_disk()
+function get_disk(): array
 	{
-	$disk_info = array();
+	$disk_info = [];
 
 	$disk_info['total'] = disk_total_space("/");
 	$disk_info['free'] = disk_free_space("/");
@@ -61,11 +61,11 @@ function get_disk()
 	return $disk_info;
 	}
 
-function get_mem()
+function get_mem(): array
 	{
 	$fh = fopen('/proc/meminfo','r') or die("Could not read memory information<br>");
 
-	$mem_info = array();
+	$mem_info = [];
 
 	while ($line = fgets($fh))
 		{
@@ -95,5 +95,4 @@ function get_mem()
 	
 	return $mem_info;
 	}
-
 
